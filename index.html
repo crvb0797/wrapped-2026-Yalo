@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Linear Wrapped 2026 · Carlos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0c0a1d;--lime:#c6ff3d;--pink:#ff3d8b;--violet:#7b5cff;--orange:#ff8a1f;--cyan:#2de2e6;--cream:#fff6e5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--cream);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.deck{position:relative;width:min(100vw,calc(100vh*0.5625));height:min(100vh,calc(100vw*1.7778));max-width:540px;max-height:960px;border-radius:22px;overflow:hidden;box-shadow:0 30px 120px #000a}
+@media (max-width:600px){.deck{width:100vw;height:100vh;max-height:none;border-radius:0}}
+.slide{position:absolute;inset:0;padding:78px 34px 46px;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .45s ease;overflow:hidden}
+.slide.on{opacity:1;pointer-events:auto}
+.slide>*{position:relative;z-index:2}
+.bg{position:absolute!important;inset:0;z-index:0!important}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);z-index:1!important;animation:float 9s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-22px) rotate(12deg)}}
+#bars{position:absolute;top:16px;left:14px;right:14px;display:flex;gap:4px;z-index:20}
+#bars i{flex:1;height:4px;border-radius:4px;background:#ffffff33;overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:#fff}
+#bars i.done b{width:100%}
+#bars i.cur b{animation:fill var(--dur,7s) linear forwards}
+.paused #bars i.cur b{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+#brand{position:absolute;top:30px;left:18px;z-index:20;font:700 11px "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.85;display:flex;align-items:center;gap:8px}
+#brand:before{content:"";width:14px;height:14px;border-radius:4px;background:conic-gradient(var(--lime),var(--pink),var(--violet),var(--lime))}
+#ctrl{position:absolute;top:26px;right:14px;z-index:20;display:flex;gap:6px}
+#ctrl button{background:#ffffff1f;border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:13px;cursor:pointer}
+.tapL,.tapR{position:absolute;top:60px;bottom:0;z-index:10}
+.tapL{left:0;width:30%}.tapR{right:0;width:70%}
+.k{font:700 12px "Space Mono",monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
+h1{font-size:clamp(40px,10.5vw,60px);line-height:.92;font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(28px,7.4vw,40px);line-height:1;font-weight:800;letter-spacing:-.02em}
+.big{font-size:clamp(96px,30vw,170px);line-height:.85;font-weight:800;letter-spacing:-.05em}
+.mid{font-size:clamp(56px,16vw,92px);line-height:.9;font-weight:800;letter-spacing:-.04em}
+p{font-size:18px;line-height:1.35;margin-top:14px;max-width:30ch}
+.note{font:400 11.5px/1.45 "Space Mono",monospace;opacity:.7;margin-top:18px;max-width:42ch}
+.foot{position:absolute!important;left:34px;right:34px;bottom:48px;font:400 11px/1.4 "Space Mono",monospace;opacity:.65}
+.rise{opacity:0;transform:translateY(26px)}
+.on .rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
+.on .d1{animation-delay:.15s}.on .d2{animation-delay:.4s}.on .d3{animation-delay:.7s}.on .d4{animation-delay:1s}.on .d5{animation-delay:1.3s}.on .d6{animation-delay:1.6s}
+@keyframes rise{to{opacity:1;transform:none}}
+.list{list-style:none;margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.list li{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:600;line-height:1.1}
+.list li .n{font-size:38px;font-weight:800;width:40px;flex:none;letter-spacing:-.04em}
+.list li small{display:block;font:400 12px "Space Mono",monospace;opacity:.75;margin-top:3px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:200px;margin-top:26px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font:700 12px "Space Mono",monospace}
+.chart div span{width:100%;border-radius:10px 10px 4px 4px;background:#ffffff40;height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+.chart div.hot span{background:var(--lime)}
+.chart div em{font-style:normal;margin-bottom:6px}
+.chart div label{margin-top:8px;opacity:.8}
+.pill{display:inline-block;padding:6px 12px;border-radius:99px;font:700 12px "Space Mono",monospace;margin:4px 6px 0 0}
+.mixbar{display:flex;height:64px;border-radius:16px;overflow:hidden;margin-top:24px}
+.mixbar div{height:100%;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;padding-left:12px;font:700 14px "Space Mono",monospace;color:var(--ink);white-space:nowrap}
+.card{background:#ffffff14;border:1px solid #ffffff26;border-radius:18px;padding:14px 16px;margin-top:12px;font-size:17px;font-weight:600;line-height:1.2}
+.card small{display:block;font:400 11px "Space Mono",monospace;opacity:.7;margin-bottom:6px;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.grid div{background:#0c0a1d26;border-radius:16px;padding:12px 14px}
+.grid b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.grid span{font:400 11px/1.3 "Space Mono",monospace;opacity:.85;display:block;margin-top:4px}
+.dark{color:var(--ink)}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:22px}
+.dots i{width:14px;height:14px;border-radius:4px;background:#ffffff22}
+.dots i.y{background:var(--lime);transform:scale(0);animation:pop .3s forwards}
+@keyframes pop{to{transform:scale(1)}}
+.hint{position:absolute;bottom:16px;left:0;right:0;text-align:center;font:400 11px "Space Mono",monospace;opacity:.55;z-index:20}
+/* print mode */
+html:has(body.print),body.print{overflow:visible;height:auto}
+body.print #stage{position:static;display:block}
+body.print .deck{width:540px;height:960px;max-height:none;border-radius:0;box-shadow:none;overflow:visible}
+body.print .slide{position:relative;opacity:1;page-break-after:always;width:540px;height:960px}
+body.print .rise{opacity:1;transform:none;animation:none}
+body.print #bars,body.print #ctrl,body.print .tapL,body.print .tapR,body.print .hint{display:none}
+@page{size:540px 960px;margin:0}
+</style>
+</head>
+<body>
+<div id="stage"><div class="deck" id="deck">
+<div id="bars"></div>
+<div id="brand">Linear Wrapped 2026</div>
+<div id="ctrl"><button id="pp" title="Pausa (espacio)">❚❚</button><button id="rs" title="Reiniciar">↺</button></div>
+
+<!-- 1 COVER -->
+<section class="slide" data-dur="6000" style="background:radial-gradient(120% 80% at 80% 10%,#7b5cff 0%,transparent 55%),radial-gradient(90% 70% at 0% 100%,#ff3d8b 0%,transparent 60%),#0c0a1d">
+  <div class="blob" style="width:220px;height:220px;right:-60px;bottom:120px;background:var(--lime);opacity:.9"></div>
+  <div class="blob" style="width:90px;height:90px;left:30px;top:150px;background:var(--orange);animation-delay:-3s"></div>
+  <div class="k rise d1">Edición Carlos · 2026</div>
+  <h1 class="rise d2">Carlos,<br>este fue<br>tu 2026<br>en Linear</h1>
+  <p class="rise d3">Saludos, NPS, categorías nuevas y muchos viernes de cierre. Dale play. ▶</p>
+  <div class="foot">Toca la derecha para avanzar · izquierda para regresar · ← → en teclado</div>
+</section>
+
+<!-- 2 STARTED IN AUGUST -->
+<section class="slide" data-dur="6500" style="background:linear-gradient(160deg,#ff8a1f 0%,#ff3d8b 100%)">
+  <div class="blob" style="width:300px;height:300px;left:-120px;top:-80px;background:#ffd23d;opacity:.55"></div>
+  <div class="k rise d1 dark">El intro</div>
+  <h2 class="rise d2 dark">Tu historia en Linear arrancó el</h2>
+  <div class="mid rise d3 dark" style="margin-top:10px">23 de<br>agosto</div>
+  <p class="rise d4 dark">Llegaste a mitad de año… y en ~100 días armaste un álbum completo.</p>
+  <div class="note rise d5 dark">El primer issue asignado a ti en Linear se creó el 23/08/2026. Antes de eso no hay actividad tuya en este workspace, así que este Wrapped cubre 23 ago – 3 dic 2026.</div>
+</section>
+
+<!-- 3 COMPLETED -->
+<section class="slide" data-dur="7000" style="background:radial-gradient(100% 60% at 50% 0%,#2a1f6b 0%,#0c0a1d 70%)">
+  <div class="blob" style="width:160px;height:160px;right:-40px;top:110px;background:var(--pink)"></div>
+  <div class="k rise d1" style="color:var(--lime)">Tus reproducciones</div>
+  <div class="big rise d2" style="color:var(--lime)"><span class="cu" data-to="201">201</span></div>
+  <h2 class="rise d3">issues completados</h2>
+  <p class="rise d4">De <b class="cu" data-to="248">248</b> issues asignados a ti en 2026, cerraste el <b><span class="cu" data-to="81">81</span>%</b>.</p>
+  <div class="dots rise d5" id="dots"></div>
+  <div class="note rise d6">Cada cuadrito = 1 issue asignado. Verde = completado (201). Además 21 cancelados y 26 siguen abiertos.</div>
+</section>
+
+<!-- 4 CREATED + POINTS -->
+<section class="slide" data-dur="6500" style="background:linear-gradient(200deg,#2de2e6 0%,#7b5cff 100%)">
+  <div class="k rise d1 dark">Compositor y productor</div>
+  <div class="grid rise d2" style="grid-template-columns:1fr">
+    <div style="background:#0c0a1d"><b style="font-size:72px;color:var(--cyan)" class="cu" data-to="32">32</b><span>issues que tú mismo creaste en Linear</span></div>
+    <div style="background:#0c0a1d"><b style="font-size:72px;color:var(--lime)" class="cu" data-to="565">565</b><span>puntos de estimación en los issues que completaste (198 de 201 tenían estimación)</span></div>
+    <div style="background:#0c0a1d"><b style="font-size:72px;color:var(--pink)">~3 días</b><span>mediana entre que se creaba un issue y lo cerrabas</span></div>
+  </div>
+</section>
+
+<!-- 5 MONTHS -->
+<section class="slide" data-dur="7000" style="background:#0c0a1d">
+  <div class="blob" style="width:260px;height:260px;left:-90px;bottom:-60px;background:var(--violet);opacity:.6"></div>
+  <div class="k rise d1" style="color:var(--orange)">Tu mes en repeat</div>
+  <h1 class="rise d2"><span style="color:var(--lime)">Octubre</span><br>fue tu hit</h1>
+  <p class="rise d3"><b class="cu" data-to="73">73</b> issues completados en un solo mes.</p>
+  <div class="chart rise d4" id="months"></div>
+  <div class="note rise d5">Issues completados por mes (hora Guatemala). Agosto solo cuenta desde el 25.</div>
+</section>
+
+<!-- 6 BEST WEEK / DAY -->
+<section class="slide" data-dur="7000" style="background:linear-gradient(170deg,#c6ff3d 0%,#2de2e6 100%)">
+  <div class="k rise d1 dark">Picos de la gira</div>
+  <div class="card rise d2 dark" style="background:#0c0a1d14;border-color:#0c0a1d33"><small>SEMANA MÁS INTENSA</small><span style="font-size:44px;font-weight:800">24</span> issues · 28 sep – 4 oct</div>
+  <div class="card rise d3 dark" style="background:#0c0a1d14;border-color:#0c0a1d33"><small>DÍA RÉCORD</small><span style="font-size:44px;font-weight:800">10</span> issues · viernes 11 de septiembre<br><span style="font-size:14px;font-weight:400">El día que cerraste 7 bugs de saludos y flujos de categoría de un jalón 🐛</span></div>
+  <div class="card rise d4 dark" style="background:#0c0a1d14;border-color:#0c0a1d33"><small>DÍAS CON AL MENOS UN CIERRE</small><span style="font-size:44px;font-weight:800">55</span> días distintos</div>
+</section>
+
+<!-- 7 FRIDAY -->
+<section class="slide" data-dur="7000" style="background:radial-gradient(90% 60% at 100% 100%,#ff3d8b 0%,transparent 60%),#160f33">
+  <div class="k rise d1" style="color:var(--pink)">Tu día favorito</div>
+  <div class="big rise d2" style="font-size:clamp(70px,22vw,120px)">VIER<br>NES</div>
+  <p class="rise d3"><b class="cu" data-to="69">69</b> issues cerrados en viernes. Casi el doble que el jueves (39).</p>
+  <div class="chart rise d4" id="dow" style="height:150px"></div>
+  <p class="rise d5" style="font-size:15px">Y tu hora pico: <b style="color:var(--lime)">10 a 11 am</b>, con 46 cierres. Cafecito y ship. ☕</p>
+</section>
+
+<!-- 8 STREAK -->
+<section class="slide" data-dur="6500" style="background:linear-gradient(140deg,#ff3d8b 0%,#7b5cff 100%)">
+  <div class="blob" style="width:180px;height:180px;right:-50px;top:90px;background:var(--orange)"></div>
+  <div class="k rise d1">Racha</div>
+  <div class="big rise d2"><span class="cu" data-to="19">19</span></div>
+  <h2 class="rise d3">días hábiles seguidos cerrando algo</h2>
+  <p class="rise d4">Del 23 de septiembre al 19 de octubre, no hubo día laboral sin al menos un issue completado. 🔥</p>
+  <div class="note rise d5">Lunes a viernes consecutivos con ≥1 issue completado; no descuenta feriados.</div>
+</section>
+
+<!-- 9 TOP ARTISTS -->
+<section class="slide" data-dur="7500" style="background:#0c0a1d">
+  <div class="blob" style="width:240px;height:240px;right:-80px;top:-40px;background:var(--pink);opacity:.55"></div>
+  <div class="k rise d1" style="color:var(--cyan)">Tus top artistas</div>
+  <h2 class="rise d2">Clientes que más sonaron</h2>
+  <ul class="list rise d3">
+    <li><span class="n" style="color:var(--lime)">1</span><div>El Palacio de Hierro<small>103 issues completados</small></div></li>
+    <li><span class="n" style="color:var(--pink)">2</span><div>Alkosto<small>80 issues completados</small></div></li>
+    <li><span class="n" style="color:var(--cyan)">3</span><div>Feat. otros<small>18 · Openbank, FEMSA Salud, Casa Médica GT, Herdez, Banco Azteca e internos</small></div></li>
+  </ul>
+  <div class="mixbar rise d4" id="mix">
+    <div style="background:var(--lime)" data-w="51.2">51%</div><div style="background:var(--pink)" data-w="39.8">40%</div><div style="background:var(--cyan)" data-w="9">9%</div>
+  </div>
+  <div class="note rise d5">Sobre los 201 completados, según etiqueta de cliente o proyecto (EPDH/ALK).</div>
+</section>
+
+<!-- 10 TOP PROJECTS -->
+<section class="slide" data-dur="7500" style="background:linear-gradient(180deg,#7b5cff 0%,#2a1f6b 100%)">
+  <div class="k rise d1">Tus top canciones</div>
+  <h2 class="rise d2">Proyectos en repeat</h2>
+  <ul class="list rise d3" style="gap:10px">
+    <li><span class="n">1</span><div>Agente de procesos internos<small>Palacio · 48 issues</small></div></li>
+    <li><span class="n">2</span><div>Optimización de Flujo<small>Palacio · 18 issues</small></div></li>
+    <li><span class="n">3</span><div>Support Tasks<small>11 issues</small></div></li>
+    <li><span class="n">4</span><div>Canal General<small>Palacio · 9 issues</small></div></li>
+    <li><span class="n">5</span><div>Juntas y reuniones<small>Palacio · 9 issues</small></div></li>
+  </ul>
+  <p class="rise d4" style="font-size:15px">En total pusiste issues completados en <b>44 proyectos</b> distintos.</p>
+</section>
+
+<!-- 11 GENRE -->
+<section class="slide" data-dur="7000" style="background:linear-gradient(160deg,#ff8a1f 0%,#c6ff3d 100%)">
+  <div class="k rise d1 dark">Tu top género</div>
+  <div class="mid rise d2 dark">UX</div>
+  <p class="rise d3 dark"><b>169 de 201</b> issues completados llevan la etiqueta UX. Eres puro diseño conversacional.</p>
+  <div class="rise d4" style="margin-top:16px">
+    <span class="pill" style="background:#0c0a1d;color:var(--lime)">UX · 169</span>
+    <span class="pill" style="background:#0c0a1d;color:#fff">Task · 117</span>
+    <span class="pill" style="background:#0c0a1d;color:var(--pink)">Optimización de Flujo · 17</span>
+    <span class="pill" style="background:#0c0a1d;color:var(--orange)">Bug · 14</span>
+    <span class="pill" style="background:#0c0a1d;color:var(--cyan)">Improvement · 6</span>
+    <span class="pill" style="background:#0c0a1d;color:#fff">Dev · 4</span>
+  </div>
+  <div class="note rise d5 dark">Un issue puede tener varias etiquetas.</div>
+</section>
+
+<!-- 12 WORDS -->
+<section class="slide" data-dur="7000" style="background:#160f33">
+  <div class="k rise d1" style="color:var(--lime)">Las palabras que más cantaste</div>
+  <div class="card rise d2"><small>“NPS” EN EL TÍTULO</small><span style="font-size:48px;font-weight:800;color:var(--lime)">28</span> issues · envíos, extracciones y análisis</div>
+  <div class="card rise d3"><small>“SALUDO”</small><span style="font-size:48px;font-weight:800;color:var(--pink)">27</span> issues · PLP, PDP, contextuales, genéricos…</div>
+  <div class="card rise d4"><small>PROYECTOS “NUEVA CATEGORÍA”</small><span style="font-size:48px;font-weight:800;color:var(--cyan)">16</span> categorías · de Refrigeración a Llantas, Drones y Videojuegos</div>
+  <div class="note rise d5">Conteos sobre títulos de issues completados / proyectos con issues completados.</div>
+</section>
+
+<!-- 13 CYCLES -->
+<section class="slide" data-dur="7000" style="background:linear-gradient(200deg,#2de2e6 0%,#0c0a1d 75%)">
+  <div class="k rise d1">Temporadas</div>
+  <div class="big rise d2" style="color:var(--cyan)"><span class="cu" data-to="15">15</span></div>
+  <h2 class="rise d3">cycles de FDE seguidos con issues cerrados</h2>
+  <p class="rise d4">Del Cycle 47 al 61, sin saltarte ni uno. Tus temporadas más fuertes: <b style="color:var(--lime)">Cycle 52</b> y <b style="color:var(--lime)">Cycle 56</b>, con 23 completados cada una.</p>
+  <div class="note rise d5">Cycles semanales del equipo FDE; Cycle 61 sigue en curso.</div>
+</section>
+
+<!-- 14 FIRST / LAST -->
+<section class="slide" data-dur="8000" style="background:radial-gradient(100% 70% at 0% 0%,#ff3d8b 0%,transparent 55%),#0c0a1d">
+  <div class="k rise d1" style="color:var(--orange)">Abriste y cerraste el show con…</div>
+  <div class="card rise d2"><small>PRIMER ISSUE COMPLETADO · 25 AGO</small>Entrenamiento iterativo del agente: ajuste de comportamiento en generación de recetas, priorización de marca y tropicalización</div>
+  <div class="card rise d3" style="text-align:center;font-size:28px;background:none;border:0">↓ 199 issues después ↓</div>
+  <div class="card rise d4"><small>ÚLTIMO ISSUE COMPLETADO · 2 DIC</small>QA categoría de accesorios móviles y computadoras</div>
+</section>
+
+<!-- 15 MEMORABLE -->
+<section class="slide" data-dur="8500" style="background:linear-gradient(170deg,#7b5cff 0%,#ff3d8b 100%)">
+  <div class="k rise d1">Deep cuts</div>
+  <h2 class="rise d2">Títulos que no se olvidan</h2>
+  <div class="card rise d3">🎄 Sacar a producción cenas de navidad</div>
+  <div class="card rise d4">📱 Configurar intent prioritario para iPhone 18 en orquestador</div>
+  <div class="card rise d5">🖼️ Nuevo flujo búsqueda por imagen con carrousel</div>
+  <div class="card rise d6">🌙 Carga de base de conocimientos noches palacio</div>
+</section>
+
+<!-- 16 PERSONALITY -->
+<section class="slide" data-dur="8000" style="background:radial-gradient(80% 60% at 50% 30%,#c6ff3d 0%,#2de2e6 45%,#7b5cff 100%)">
+  <div class="k rise d1 dark">Tu personalidad Linear 2026</div>
+  <h1 class="rise d2 dark">El Arquitecto de Saludos</h1>
+  <p class="rise d3 dark">Llegaste en agosto, cerraste 201 issues, le diste la bienvenida a 16 categorías nuevas, mediste cada NPS de Palacio y guardaste lo mejor para los viernes a las 10.</p>
+  <div class="note rise d4 dark">Lectura basada en: 84% de tus cierres con etiqueta UX, 27 issues de saludos, 28 de NPS y 69 cierres en viernes.</div>
+</section>
+
+<!-- 17 SUMMARY -->
+<section class="slide" data-dur="12000" style="background:#0c0a1d">
+  <div class="blob" style="width:200px;height:200px;right:-60px;top:40px;background:var(--pink);opacity:.5"></div>
+  <div class="blob" style="width:160px;height:160px;left:-50px;bottom:60px;background:var(--lime);opacity:.4;animation-delay:-4s"></div>
+  <div class="k rise d1" style="color:var(--lime)">Carlos · Linear Wrapped 2026</div>
+  <h2 class="rise d2">Tu año, en una tarjeta</h2>
+  <div class="grid rise d3">
+    <div style="background:var(--lime);color:var(--ink)"><b>201</b><span>issues completados</span></div>
+    <div style="background:var(--pink);color:var(--ink)"><b>81%</b><span>de tus 248 asignados</span></div>
+    <div style="background:var(--cyan);color:var(--ink)"><b>32</b><span>issues que creaste</span></div>
+    <div style="background:var(--orange);color:var(--ink)"><b>Octubre</b><span>tu mes top · 73</span></div>
+    <div style="background:var(--violet)"><b>Palacio</b><span>top artista · 103</span></div>
+    <div style="background:#fff;color:var(--ink)"><b>19</b><span>días hábiles de racha</span></div>
+  </div>
+  <p class="rise d4" style="font-size:15px">Nos vemos en el Wrapped 2027. 💚</p>
+  <div class="note rise d5">Datos: Linear (workspace Yalo), issues asignados a ti o creados por ti, 23 ago – 3 dic 2026, hora Guatemala. Tus horas con /log están en los comentarios de cada issue y no se sumaron aquí.</div>
+</section>
+
+<div class="tapL" id="tapL"></div><div class="tapR" id="tapR"></div>
+<div class="hint" id="hint">toca · desliza · ← →</div>
+</div></div>
+<script>
+(function(){
+const q=new URLSearchParams(location.search),STILL=q.has('still'),PRINT=q.has('print');
+const S=[...document.querySelectorAll('.slide')],bars=document.getElementById('bars'),deck=document.getElementById('deck');
+S.forEach(()=>{const i=document.createElement('i');i.appendChild(document.createElement('b'));bars.appendChild(i)});
+// dots
+const dots=document.getElementById('dots');for(let k=0;k<248;k++){const e=document.createElement('i');if(k<201){e.className='y';e.style.animationDelay=(STILL?0:0.6+k*0.006)+'s'}dots.appendChild(e)}
+dots.style.gap='3px';[...dots.children].forEach(e=>{e.style.width='9px';e.style.height='9px';e.style.borderRadius='2px'});
+// charts
+function chart(id,data,hot){const el=document.getElementById(id);const mx=Math.max(...data.map(d=>d[1]));data.forEach(([l,v])=>{const d=document.createElement('div');if(l===hot)d.className='hot';d.innerHTML=`<em>${v}</em><span data-h="${v/mx*100}"></span><label>${l}</label>`;el.appendChild(d)})}
+chart('months',[['Ago',7],['Sep',69],['Oct',73],['Nov',50],['Dic',2]],'Oct');
+chart('dow',[['Lu',33],['Ma',27],['Mi',33],['Ju',39],['Vi',69]],'Vi');
+let cur=0,timer=null,paused=false,t0=0,remain=0;
+function countUp(sl){sl.querySelectorAll('.cu').forEach(e=>{const to=+e.dataset.to;if(STILL){e.textContent=to;return}const dur=1400,st=performance.now();e.textContent='0';(function f(n){const p=Math.min(1,(n-st)/dur),v=Math.round(to*(1-Math.pow(1-p,3)));e.textContent=v.toLocaleString('es-MX');if(p<1)requestAnimationFrame(f)})(st)})}
+function grow(sl,on){sl.querySelectorAll('[data-h]').forEach(e=>e.style.height=on?e.dataset.h+'%':'0');sl.querySelectorAll('[data-w]').forEach(e=>e.style.width=on?e.dataset.w+'%':'0')}
+function go(n){if(n<0)n=0;if(n>=S.length){n=S.length-1;paused=true;deck.classList.add('paused')}
+ S.forEach((s,i)=>{s.classList.toggle('on',i===n);if(i!==n)grow(s,false)});
+ [...bars.children].forEach((b,i)=>{b.className=i<n?'done':i===n?'cur':'';b.style.setProperty('--dur',(S[n].dataset.dur||7000)+'ms');if(i===n){const x=b.firstChild;x.style.animation='none';x.offsetWidth;x.style.animation=''}});
+ cur=n;countUp(S[n]);setTimeout(()=>grow(S[n],true),STILL?0:500);
+ if(STILL){S[n].querySelectorAll('.rise').forEach(e=>{e.style.animation='none';e.style.opacity=1;e.style.transform='none'});grow(S[n],true);[...bars.children].forEach((b,i)=>b.className=i<=n?'done':'')}
+ schedule(+S[n].dataset.dur||7000);history.replaceState(null,'','#'+(n+1)+(location.hash.includes('still')?'':''))}
+function schedule(ms){clearTimeout(timer);remain=ms;t0=Date.now();if(!paused&&!STILL&&cur<S.length-1)timer=setTimeout(()=>go(cur+1),ms)}
+function toggle(){paused=!paused;deck.classList.toggle('paused',paused);document.getElementById('pp').textContent=paused?'▶':'❚❚';if(paused){clearTimeout(timer);remain-=Date.now()-t0}else schedule(remain)}
+document.getElementById('tapR').onclick=()=>go(cur+1);document.getElementById('tapL').onclick=()=>go(cur-1);
+document.getElementById('pp').onclick=e=>{e.stopPropagation();toggle()};document.getElementById('rs').onclick=e=>{e.stopPropagation();paused=false;deck.classList.remove('paused');go(0)};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);else if(e.key===' '){e.preventDefault();toggle()}});
+let sx=null;addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>45){dx<0?go(cur+1):go(cur-1);e.preventDefault()}sx=null});
+if(PRINT){document.body.classList.add('print');S.forEach(s=>{countUp(s);grow(s,true)});return}
+const h=parseInt(location.hash.slice(1));go(h>0?h-1:0);
+})();
+</script>
+</body>
+</html>
